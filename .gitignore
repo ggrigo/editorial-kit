@@ -1,0 +1,15 @@
+# deps & build output (regenerable)
+node_modules/
+dist/
+
+# design-sync staged scripts + generated artifacts (regenerable / machine state)
+.ds-sync/
+ds-bundle/
+.design-sync/.cache/
+.design-sync/learnings/
+.design-sync/node_modules
+
+# misc
+*.log
+.DS_Store
+**/.DS_Store

@@ -1,0 +1,251 @@
+/* ============================================================================
+   @ggrigo/editorial-kit — styles.css
+   The single stylesheet for the Editorial Kit: shipped fonts, design tokens,
+   and every component class. Rendered designs receive only this file's @import
+   closure (plus the JS bundle), so everything the components need lives here.
+
+   Token model:
+   - Themed palette tokens (--ek-paper, --ek-ink, …) flip with light/dark.
+   - Fixed object tokens (--ek-key-face, --ek-ribbon-black, …) are the physical
+     machine's colours — constant in both themes (a keycap doesn't go dark at night).
+   - Accent tokens (--ek-accent / --ek-accent-ink) depend on BOTH theme and the
+     active colourway; ThemeProvider overrides them inline for non-default colourways.
+   ========================================================================== */
+
+/* ---- shipped fonts (latin subset) ---- */
+@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 400 500; font-display: swap; src: url("./fonts/newsreader.woff2") format("woff2"); }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 400 500; font-display: swap; src: url("./fonts/newsreader-italic.woff2") format("woff2"); }
+@font-face { font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400 600; font-display: swap; src: url("./fonts/ibmplexsans.woff2") format("woff2"); }
+@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/courierprime-400.woff2") format("woff2"); }
+@font-face { font-family: 'Courier Prime'; font-style: normal; font-weight: 700; font-display: swap; src: url("./fonts/courierprime-700.woff2") format("woff2"); }
+@font-face { font-family: 'Special Elite'; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/specialelite-400.woff2") format("woff2"); }
+
+/* ---- tokens: light (default) ---- */
+:root {
+  /* themed palette */
+  --ek-paper: #f4eee2;
+  --ek-card: #fbf7ee;
+  --ek-ink: #2a2620;
+  --ek-muted: #7c7363;
+  --ek-cream: #ece3d0;
+  --ek-frame: #2c2823;
+  --ek-ribbon: #c0412b;
+  --ek-line: #e0d6c4;
+  --ek-canvas: #e7dccb;
+
+  /* accent (ochre, light) — theme + colourway dependent */
+  --ek-accent: #d3a23f;
+  --ek-accent-ink: #936713;
+
+  /* dual-value display vars: literal light/dark hex of the active colourway
+     (theme-independent — swatch cards show both at once). Default = ochre. */
+  --ek-cw-fill-l: #d3a23f;
+  --ek-cw-fill-d: #a9801f;
+  --ek-cw-ink-l: #936713;
+  --ek-cw-ink-d: #dfa843;
+
+  /* fixed object colours — the physical machine, constant across themes */
+  --ek-key-face: #ece3d0;
+  --ek-key-ink: #2a2620;
+  --ek-key-edge: #2a2620;
+  --ek-ribbon-black: #2a2620;
+
+  /* type */
+  --ek-font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --ek-font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --ek-font-mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --ek-font-stamp: 'Special Elite', 'Courier New', monospace;
+
+  /* radii */
+  --ek-radius-sm: 8px;
+  --ek-radius: 12px;
+  --ek-radius-lg: 18px;
+}
+
+/* ---- tokens: dark ---- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ek-paper: #161410;
+    --ek-card: #1e1b15;
+    --ek-ink: #efe8da;
+    --ek-muted: #9a9081;
+    --ek-cream: #d8cdb6;
+    --ek-frame: #0e0d0a;
+    --ek-ribbon: #df6a50;
+    --ek-line: #2d2920;
+    --ek-canvas: #0c0b08;
+    --ek-accent: #a9801f;
+    --ek-accent-ink: #dfa843;
+  }
+}
+
+/* ---- explicit theme pins (ThemeProvider sets data-ek-theme on its wrapper) ---- */
+[data-ek-theme="light"] {
+  --ek-paper: #f4eee2; --ek-card: #fbf7ee; --ek-ink: #2a2620; --ek-muted: #7c7363;
+  --ek-cream: #ece3d0; --ek-frame: #2c2823; --ek-ribbon: #c0412b; --ek-line: #e0d6c4;
+  --ek-canvas: #e7dccb; --ek-accent: #d3a23f; --ek-accent-ink: #936713;
+}
+[data-ek-theme="dark"] {
+  --ek-paper: #161410; --ek-card: #1e1b15; --ek-ink: #efe8da; --ek-muted: #9a9081;
+  --ek-cream: #d8cdb6; --ek-frame: #0e0d0a; --ek-ribbon: #df6a50; --ek-line: #2d2920;
+  --ek-canvas: #0c0b08; --ek-accent: #a9801f; --ek-accent-ink: #dfa843;
+}
+
+/* ============================ scope / provider ============================ */
+.ek-root { color: var(--ek-ink); font-family: var(--ek-font-sans); -webkit-font-smoothing: antialiased; }
+.ek-root--surface {
+  background: var(--ek-canvas);
+  min-height: 100vh;
+  padding: clamp(1.2rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 6rem;
+  transition: background .25s, color .25s;
+}
+
+/* shared focus ring */
+.ek-btn:focus-visible, .ek-swatch:focus-visible, .ek-kc-btn:focus-visible {
+  outline: 2px solid var(--ek-accent-ink); outline-offset: 2px;
+}
+
+/* ============================ Button ============================ */
+.ek-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  font-family: var(--ek-font-mono); font-weight: 700; line-height: 1;
+  border: 1px solid transparent; border-radius: var(--ek-radius-sm);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s, opacity .15s;
+}
+.ek-btn--md { padding: 0.5rem 1rem; font-size: 12.5px; }
+.ek-btn--sm { padding: 0.35rem 0.7rem; font-size: 11px; }
+.ek-btn--lg { padding: 0.65rem 1.3rem; font-size: 14px; }
+.ek-btn--primary { background: var(--ek-accent-ink); color: var(--ek-paper); }
+.ek-btn--primary:hover { opacity: .9; }
+.ek-btn--secondary { background: transparent; border-color: var(--ek-line); color: var(--ek-ink); }
+.ek-btn--secondary:hover { border-color: var(--ek-accent-ink); color: var(--ek-accent-ink); }
+.ek-btn--ribbon { background: var(--ek-ribbon); color: #fff; }
+.ek-btn--ribbon:hover { opacity: .9; }
+.ek-btn:disabled, .ek-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+/* ============================ Card ============================ */
+.ek-card {
+  background: var(--ek-card); color: var(--ek-ink);
+  border: 1px solid var(--ek-line); border-radius: var(--ek-radius-lg);
+  padding: clamp(1.5rem, 3vw, 2.4rem);
+}
+.ek-card--lined {
+  background: var(--ek-paper); border-radius: var(--ek-radius); padding: 1.05rem 1.15rem;
+  background-image: linear-gradient(var(--ek-line) 1px, transparent 1px);
+  background-size: 100% 1.6rem; background-position: 0 1.7rem;
+}
+.ek-card--frame {
+  background: var(--ek-frame); color: var(--ek-cream);
+  border: 1.5px solid var(--ek-ink); border-radius: 16px;
+  padding: clamp(1.6rem, 4vw, 2.6rem);
+}
+/* the frame is a dark painted surface — its editorial text flips to cream */
+.ek-card--frame .ek-heading,
+.ek-card--frame .ek-text { color: var(--ek-cream); }
+
+/* ============================ Heading ============================ */
+.ek-heading { font-family: var(--ek-font-display); font-weight: 500; color: var(--ek-ink); margin: 0; line-height: 1.08; letter-spacing: -0.01em; }
+.ek-heading--display { font-size: clamp(2.6rem, 7vw, 4.4rem); line-height: 0.96; }
+.ek-heading--lg { font-size: clamp(2rem, 5vw, 3rem); }
+.ek-heading--md { font-size: 1.4rem; }
+.ek-heading--sm { font-size: 1.18rem; }
+.ek-heading--italic { font-style: italic; }
+
+/* ============================ Text ============================ */
+.ek-text { font-family: var(--ek-font-sans); color: var(--ek-ink); line-height: 1.6; margin: 0; }
+.ek-text--serif { font-family: var(--ek-font-display); line-height: 1.4; }
+.ek-text--mono { font-family: var(--ek-font-mono); line-height: 1.7; }
+.ek-text--muted { color: var(--ek-muted); }
+.ek-text--italic { font-style: italic; }
+.ek-text--sm { font-size: 0.82rem; }
+.ek-text--md { font-size: 1rem; }
+.ek-text--lg { font-size: 1.2rem; }
+
+/* ============================ Eyebrow ============================ */
+.ek-eyebrow {
+  display: block; font-family: var(--ek-font-mono); font-weight: 700;
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ek-accent-ink); margin: 0;
+}
+.ek-eyebrow--muted { color: var(--ek-muted); }
+.ek-eyebrow--ink { color: var(--ek-ink); opacity: .6; }
+
+/* ============================ Chip ============================ */
+.ek-chip {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: var(--ek-font-mono); font-size: 10.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ek-ink);
+  border: 1px solid currentColor; border-radius: 6px; padding: 5px 10px;
+}
+.ek-chip--muted { color: var(--ek-muted); }
+.ek-chip--accent { color: var(--ek-accent-ink); }
+
+/* ============================ Stamp ============================ */
+.ek-stamp {
+  display: inline-block; font-family: var(--ek-font-stamp);
+  color: var(--ek-ribbon); border: 2px solid var(--ek-ribbon);
+  padding: 3px 11px; border-radius: 5px; letter-spacing: 0.18em;
+  font-size: 14px; transform: rotate(-5deg);
+}
+.ek-stamp--ink { color: var(--ek-ink); border-color: var(--ek-ink); }
+.ek-stamp--upright { transform: none; }
+
+/* ============================ RibbonRule ============================ */
+.ek-ribbon { width: 100%; height: 6px; border-radius: 3px; background: linear-gradient(var(--ek-ribbon-black) 0 55%, var(--ek-ribbon) 55% 100%); }
+.ek-ribbon--stripe { height: 9px; border-radius: 0; }
+.ek-ribbon-rule { display: flex; align-items: center; gap: 0.8rem; }
+.ek-ribbon-rule .ek-ribbon { flex: 1; }
+.ek-ribbon-rule__label { font-family: var(--ek-font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--ek-muted); white-space: nowrap; }
+
+/* ============================ Keycap ============================ */
+.ek-keycap {
+  display: inline-grid; place-items: center;
+  background: var(--ek-key-face); color: var(--ek-key-ink);
+  border: 1.5px solid var(--ek-key-edge); border-radius: 10px;
+  font-family: var(--ek-font-mono); font-weight: 700; font-size: 16px;
+  width: 46px; height: 46px; user-select: none;
+}
+.ek-keycap--sm { width: 36px; height: 36px; font-size: 13px; border-radius: 8px; }
+.ek-keycap--lg { width: 56px; height: 56px; font-size: 18px; }
+.ek-keycap--accent { background: var(--ek-accent); }
+.ek-keycap--pressed { background: var(--ek-accent-ink); color: var(--ek-paper); }
+.ek-keycap__dots { display: grid; grid-template-columns: repeat(2, 6px); grid-template-rows: repeat(2, 6px); gap: 5px; }
+.ek-keycap__dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--ek-key-ink); }
+
+/* ThemeToggle keycaps (wider, flat) */
+.ek-theme-toggle { display: inline-flex; gap: 7px; }
+.ek-kc-btn {
+  width: 56px; height: 42px; border-radius: 9px; cursor: pointer;
+  border: 1.5px solid var(--ek-key-edge); background: var(--ek-key-face);
+  font-family: var(--ek-font-mono); font-weight: 700; font-size: 11px;
+  letter-spacing: 0.08em; color: var(--ek-key-ink); text-transform: uppercase;
+  transition: background .12s, color .12s;
+}
+.ek-kc-btn--pressed { background: var(--ek-accent-ink); color: var(--ek-paper); }
+
+/* ============================ Swatch / ColorwaySwitcher ============================ */
+.ek-swatch {
+  width: 30px; height: 30px; border-radius: 7px; cursor: pointer; padding: 0;
+  border: 1.5px solid var(--ek-ink); outline: none; outline-offset: 2px;
+  transition: outline .12s;
+}
+.ek-swatch--active { outline: 2px solid var(--ek-ink); }
+.ek-colorway { display: inline-flex; gap: 8px; background: var(--ek-card); border: 1.5px solid var(--ek-ink); border-radius: 10px; padding: 7px; }
+
+/* ============================ TokenSwatch ============================ */
+.ek-token { position: relative; border-radius: var(--ek-radius); overflow: hidden; border: 1px solid rgba(120,100,70,.20); }
+.ek-token__block { height: 60px; }
+.ek-token__chip { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(255,255,255,.25); }
+.ek-token__label { padding: 8px 10px; background: var(--ek-card); }
+.ek-token__name { font-family: var(--ek-font-mono); font-weight: 700; font-size: 12px; color: var(--ek-ink); }
+.ek-token__hex { font-family: var(--ek-font-mono); font-size: 10.5px; color: var(--ek-muted); }
+
+/* ============================ Nameplate ============================ */
+.ek-nameplate {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  border: 1px solid var(--ek-accent-ink); border-radius: var(--ek-radius-sm);
+  padding: 0.7rem 0.9rem;
+}
+.ek-nameplate__title { font-family: var(--ek-font-display); font-style: italic; font-size: 1.1rem; color: var(--ek-accent-ink); }
+.ek-nameplate__meta { font-family: var(--ek-font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ek-muted); }

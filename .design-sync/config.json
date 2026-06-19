@@ -1,0 +1,11 @@
+{
+  "projectId": "dbdab27b-7cf3-4dd9-b8d7-ccf1cfecd628",
+  "pkg": "@ggrigo/editorial-kit",
+  "globalName": "EditorialKit",
+  "shape": "package",
+  "buildCmd": "npm run build",
+  "cssEntry": "styles.css",
+  "provider": { "component": "ThemeProvider" },
+  "overrides": { "RibbonRule": { "cardMode": "column" } },
+  "readmeHeader": ".design-sync/conventions.md"
+}
